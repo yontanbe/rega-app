@@ -10,10 +10,10 @@ import "./nasma.css";
 const base = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
 export const metadata: Metadata = {
-  title: "נסמה · Nasma · نسمة",
+  title: "רגע · Stilla · نسمة",
   description: "Guided meditation, breathing and sleep in Hebrew, Arabic and English. מדיטציה, נשימה ושינה בשלוש שפות. تأمل وتنفس ونوم بثلاث لغات.",
   openGraph: {
-    title: "Nasma · נסמה · نسمة",
+    title: "Stilla · רגע · نسمة",
     description: "A moment of calm, in your language. רגע של שקט, בשפה שלכם. لحظة هدوء بلغتك.",
     locale: "he_IL",
     alternateLocale: ["en_US", "ar_AR"],
@@ -25,7 +25,7 @@ export const metadata: Metadata = {
     icon: [{ url: `${base}/icons/icon-192.png`, sizes: "192x192", type: "image/png" }],
     apple: [{ url: `${base}/icons/apple-touch-icon.png`, sizes: "180x180" }],
   },
-  appleWebApp: { capable: true, title: "Nasma", statusBarStyle: "black-translucent" },
+  appleWebApp: { capable: true, title: "Stilla", statusBarStyle: "black-translucent" },
 };
 
 export const viewport: Viewport = {
