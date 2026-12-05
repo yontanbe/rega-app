@@ -855,3 +855,10 @@
 .lp a.lp-btn.ghost { color: var(--star); }
 .lp-display { font-size: clamp(3rem, 11vw, 6rem); }
 .lp-display.small { font-size: clamp(2.6rem, 8vw, 4.6rem); }
+
+/* contrast fixes */
+.lp .lp-final a.lp-btn { color: var(--glow); }
+.lp { background: linear-gradient(180deg, var(--night) 0%, var(--night) 30%, var(--dusk) 62%, #3b2f57 82%, #5b3a5c 94%, #7a4560 100%); }
+.lp-col-body { width: 100%; background: linear-gradient(0deg, rgba(14, 14, 34, 0.92) 0%, rgba(14, 14, 34, 0.78) 55%, rgba(14, 14, 34, 0) 100%); padding-top: 54px; }
+.lp-col-body span { color: #d8d3ee; }
+.lp-footer, .lp-final .lp-lead { color: #fff0ea; }
