@@ -7,6 +7,10 @@ import { asset, DURATIONS, TOPICS } from "@/lib/guided";
 import BreathDemo from "@/components/landing/BreathDemo";
 import { MusicShelf, SampleButton } from "@/components/landing/AudioPreview";
 import LangSwitcher from "@/components/LangSwitcher";
+import Orb from "@/components/landing/Orb";
+import Tilt from "@/components/landing/Tilt";
+import Reveal from "@/components/landing/Reveal";
+import PhoneMock from "@/components/landing/PhoneMock";
 import { useI18n } from "@/lib/i18n";
 
 const FEATURES = [
@@ -42,11 +46,9 @@ export default function Landing() {
       </header>
 
       <section className="lp-hero">
-        <picture>
-          <source media="(min-width: 760px)" srcSet={asset("img/landing-wide.webp")} />
-          <img src={asset("img/landing-tall.webp")} alt="" className="lp-hero-img" fetchPriority="high" />
-        </picture>
-        <div className="lp-wrap lp-hero-in">
+        <div className="lp-sky" aria-hidden />
+        <div className="lp-wrap lp-hero-grid">
+        <div className="lp-hero-in">
           <p className="lp-eyebrow">{t("מדיטציה מודרכת · נשימה · שינה")}</p>
           <h1 className="lp-display">
             {t("רגע אחד")}
@@ -73,6 +75,20 @@ export default function Landing() {
               <b>8</b> {t("יצירות מוזיקה")}
             </li>
           </ul>
+        </div>
+        <div className="lp-orb-wrap" aria-hidden>
+          <Orb />
+          <span className="lp-orb-chip o1">{t("שאיפה")}</span>
+          <span className="lp-orb-chip o2">{t("נשיפה")}</span>
+        </div>
+        </div>
+      </section>
+
+      <section className="lp-names" aria-label={brand}>
+        <div className="lp-wrap lp-names-in">
+          <Reveal className="lp-name he"><b lang="he" dir="rtl">רגע</b><span lang="he" dir="rtl">רגע אחד של שקט</span></Reveal>
+          <Reveal className="lp-name en" delay={120}><b lang="en" dir="ltr">Aira</b><span lang="en" dir="ltr">A moment of calm</span></Reveal>
+          <Reveal className="lp-name ar" delay={240}><b lang="ar" dir="rtl">نسمة</b><span lang="ar" dir="rtl">لحظة هدوء</span></Reveal>
         </div>
       </section>
 
@@ -102,7 +118,7 @@ export default function Landing() {
           </h2>
           <div className="lp-cols">
             {TOPICS.map((x) => (
-              <Link key={x.id} href={`/meditate/${x.id}/`} className="lp-col">
+              <Tilt key={x.id} className="lp-col-tilt"><Link href={`/meditate/${x.id}/`} className="lp-col">
                 <img src={asset(x.image)} alt="" loading="lazy" />
                 <span className="lp-col-body">
                   {x.isNew && <span className="lp-new">{t("חדש")}</span>}
@@ -110,7 +126,7 @@ export default function Landing() {
                   <span>{t(x.subtitle)}</span>
                   <small>{t("{list} דקות", { list: DURATIONS.join(" · ") })}</small>
                 </span>
-              </Link>
+              </Link></Tilt>
             ))}
           </div>
         </div>
@@ -131,14 +147,7 @@ export default function Landing() {
 
       <section id="inside" className="lp-section" aria-labelledby="inside-h">
         <div className="lp-wrap lp-inside">
-          <div className="lp-phones" aria-hidden>
-            <div className="lp-phone back">
-              <img src={asset("img/shot-home.webp")} alt="" />
-            </div>
-            <div className="lp-phone front">
-              <img src={asset("img/shot-player.webp")} alt="" />
-            </div>
-          </div>
+          <PhoneMock />
           <div>
             <p className="lp-eyebrow">{t("באפליקציה")}</p>
             <h2 id="inside-h" className="lp-h2">

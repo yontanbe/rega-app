@@ -7,6 +7,17 @@ import { useI18n } from "@/lib/i18n";
 
 const MOOD_FACE = ["", "😣", "😕", "😐", "🙂", "😌"];
 
+// Session titles are stored in Hebrew. Translate the known shapes when showing them.
+function historyTitle(title: string, t: (k: string, v?: Record<string, string | number>) => string): string {
+  let m = title.match(/^טיימר (\d+) דק׳$/);
+  if (m) return `${t("טיימר שקט")} · ${t("{n} דק׳", { n: m[1] })}`;
+  m = title.match(/^(נשימה|שינה): (.+)$/);
+  if (m) return `${t(m[1])}: ${t(m[2])}`;
+  m = title.match(/^(.+) · (\d+) דק׳$/);
+  if (m) return `${t(m[1])} · ${t("{n} דק׳", { n: m[2] })}`;
+  return t(title);
+}
+
 export default function ProgressPage() {
   const { t, locale } = useI18n();
   const state = useStore();
@@ -151,7 +162,7 @@ export default function ProgressPage() {
           {state.sessions.slice(0, 30).map((x) => (
             <li key={x.id}>
               <span>
-                {x.title}
+                {historyTitle(x.title, t)}
                 <br />
                 <span className="small muted">
                   {KIND_LABEL[x.kind]} · {when(x.endedAt)}
