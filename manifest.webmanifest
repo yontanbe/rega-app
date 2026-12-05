@@ -1,0 +1,17 @@
+{
+  "name": "Aira · רגע · نسمة",
+  "short_name": "Aira",
+  "description": "Meditation, breathing and sleep in Hebrew, Arabic and English. Works offline.",
+  "start_url": "./app/",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#15152a",
+  "theme_color": "#15152a",
+  "categories": ["health", "lifestyle"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
