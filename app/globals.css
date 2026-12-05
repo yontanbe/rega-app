@@ -75,7 +75,7 @@ body {
 }
 
 body {
-  font-family: "Heebo Variable", "Heebo", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  font-family: "Heebo Variable", "Noto Sans Arabic Variable", "Heebo", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
   min-height: 100dvh;
   line-height: 1.55;
   font-size: 16px;
@@ -158,7 +158,7 @@ button {
   max-width: 560px;
   height: var(--nav-h);
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(6, 1fr);
 }
 
 .bottom-nav a {
@@ -401,7 +401,7 @@ h2 {
 
 .mood-row {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(6, 1fr);
   gap: 8px;
   margin-top: 10px;
 }

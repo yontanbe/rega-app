@@ -1,6 +1,6 @@
-import type { Metadata } from "next";
+"use client";
 
-export const metadata: Metadata = { title: "עזרה עכשיו | רגע" };
+import { useI18n } from "@/lib/i18n";
 
 const LINES = [
   { name: "ער״ן: עזרה ראשונה נפשית", detail: "24/7, אנונימי", tel: "1201", label: "1201" },
@@ -11,43 +11,43 @@ const LINES = [
 ];
 
 export default function HelpPage() {
+  const { t, brand } = useI18n();
   return (
     <>
-      <h1>עזרה עכשיו</h1>
-      <p className="lead">אם קשה לכם מאוד, אתם לא לבד. אפשר לדבר עם מישהו עכשיו, בחינם.</p>
+      <h1>{t("עזרה עכשיו")}</h1>
+      <p className="lead">{t("אם קשה לכם מאוד, אתם לא לבד. אפשר לדבר עם מישהו עכשיו, בחינם.")}</p>
 
       <div className="notice" style={{ marginBottom: 18 }}>
-        אם יש סכנה מיידית לחיים, התקשרו ל-<a href="tel:101">101</a> או ל-<a href="tel:100">100</a>.
+        {t("אם יש סכנה מיידית לחיים, התקשרו ל-")}<a href="tel:101">101</a> {t("או ל-")}<a href="tel:100">100</a>.
       </div>
 
       <div className="card">
         {LINES.map((l) => (
           <div className="hotline" key={l.name}>
             <span>
-              <b>{l.name}</b>
+              <b>{t(l.name)}</b>
               <br />
-              <span className="small muted">{l.detail}</span>
+              <span className="small muted">{t(l.detail)}</span>
             </span>
             <a className="btn" href={l.tel ? `tel:${l.tel}` : l.href} target={l.href ? "_blank" : undefined} rel="noreferrer">
-              {l.label}
+              {l.tel ? l.label : t(l.label)}
             </a>
           </div>
         ))}
       </div>
 
-      <h2>מחוץ לישראל</h2>
+      <h2>{t("מחוץ לישראל")}</h2>
       <p className="muted small">
-        בארה״ב ובקנדה: 988. במדינות אחרות אפשר למצוא קו סיוע באתר{" "}
+        {t("בארה״ב ובקנדה: 988. במדינות אחרות אפשר למצוא קו סיוע באתר")}{" "}
         <a href="https://findahelpline.com/" target="_blank" rel="noreferrer">
           findahelpline.com
         </a>
         .
       </p>
 
-      <h2>על רגע</h2>
+      <h2>{t("על {brand}", { brand })}</h2>
       <p className="muted small">
-        רגע היא אפליקציה לרווחה אישית: נשימה, מדיטציה ושינה. היא לא שירות רפואי, לא מאבחנת ולא מחליפה טיפול. כל הנתונים נשמרים רק
-        במכשיר שלך ולא נשלחים לשום מקום.
+        {t("{brand} היא אפליקציה לרווחה אישית: נשימה, מדיטציה ושינה. היא לא שירות רפואי, לא מאבחנת ולא מחליפה טיפול. הנתונים שלכם שמורים בחשבון שלכם בלבד ולא נמכרים.", { brand })}
       </p>
     </>
   );

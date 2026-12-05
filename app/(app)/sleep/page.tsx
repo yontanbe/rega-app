@@ -17,6 +17,7 @@ function trackInfo(id: TrackId) {
   return { name: sc.name, url: soundscapeUrl(sc.id) };
 }
 import { addSession } from "@/lib/store";
+import { useI18n } from "@/lib/i18n";
 
 const TIMERS = [
   { value: 15, label: "15 דק׳" },
@@ -27,6 +28,7 @@ const TIMERS = [
 const FADE_SECONDS = 30;
 
 export default function SleepPage() {
+  const { t } = useI18n();
   const [playing, setPlaying] = useState<TrackId | null>(null);
   const [timer, setTimer] = useState(30);
   const [volume, setVolume] = useState(0.6);
@@ -106,28 +108,28 @@ export default function SleepPage() {
       <section className="page-hero">
         <img src={asset("img/hero-night.webp")} alt="" />
         <div className="ph-copy">
-          <h1>שינה</h1>
-          <p>בוחרים צליל או מוזיקה, מניחים את הטלפון, והוא ייכבה לבד. ממשיך לנגן גם כשהמסך כבוי.</p>
+          <h1>{t("שינה")}</h1>
+          <p>{t("בוחרים צליל או מוזיקה, מניחים את הטלפון, והוא ייכבה לבד. ממשיך לנגן גם כשהמסך כבוי.")}</p>
         </div>
       </section>
 
       <Link href="/meditate/sleep/?min=15" className="topic-row" style={{ marginBottom: 8 }}>
         <img src={asset("img/topic-sleep.webp")} alt="" />
         <div>
-          <b>מדיטציית הירדמות מודרכת</b>
-          <span>קול רך שמלווה אתכם לשינה, 5 עד 20 דקות, ומסתיים בשקט.</span>
+          <b>{t("מדיטציית הירדמות מודרכת")}</b>
+          <span>{t("קול רך שמלווה אתכם לשינה, 5 עד 20 דקות, ומסתיים בשקט.")}</span>
         </div>
       </Link>
 
       <div className="section-head">
-        <h2>צלילי טבע</h2>
+        <h2>{t("צלילי טבע")}</h2>
       </div>
       <div className="scape-grid">
         {SOUNDSCAPES.map((s) => (
           <button key={s.id} className="scape" aria-pressed={playing === s.id} onClick={() => play(s.id)}>
             <img src={asset(`img/sound-${s.id}.webp`)} alt="" loading="lazy" />
-            <b>{s.name}</b>
-            <span>{s.description}</span>
+            <b>{t(s.name)}</b>
+            <span>{t(s.description)}</span>
             {playing === s.id && (
               <span className="eq" aria-hidden>
                 <i />
@@ -140,17 +142,17 @@ export default function SleepPage() {
       </div>
 
       <div className="section-head">
-        <h2>מוזיקה מרגיעה בלופ</h2>
+        <h2>{t("מוזיקה מרגיעה בלופ")}</h2>
       </div>
       <div className="music-grid">
         {MUSIC.map((m) => {
           const id = `music:${m.id}` as TrackId;
           return (
-            <button key={m.id} className="music-opt" aria-pressed={playing === id} onClick={() => play(id)} aria-label={`${playing === id ? "עצירת" : "ניגון"} ${m.name}`}>
+            <button key={m.id} className="music-opt" aria-pressed={playing === id} onClick={() => play(id)} aria-label={`${playing === id ? t("עצירת") : t("ניגון")} ${t(m.name)}`}>
               <img src={asset(m.image)} alt="" loading="lazy" />
               <span className="mo-text">
-                <b>{m.name}</b>
-                <span>{playing === id ? "מתנגן עכשיו" : m.description}</span>
+                <b>{t(m.name)}</b>
+                <span>{playing === id ? t("מתנגן עכשיו") : t(m.description)}</span>
               </span>
             </button>
           );
@@ -159,32 +161,32 @@ export default function SleepPage() {
 
       <div className="card now-playing">
         <div className="toggle-row" style={{ borderTop: "none" }}>
-          <span>{playing ? `מנגן: ${titleRef.current}` : "שום דבר לא מנגן"}</span>
+          <span>{playing ? t("מנגן: {name}", { name: t(titleRef.current) }) : t("שום דבר לא מנגן")}</span>
           {playing && (
             <button className="btn secondary" style={{ minHeight: 40 }} onClick={stop}>
-              עצירה
+              {t("עצירה")}
             </button>
           )}
         </div>
-        {remaining !== null && <p className="small muted" style={{ margin: "0 0 10px" }}>ייכבה בעוד {formatClock(remaining)}</p>}
+        {remaining !== null && <p className="small muted" style={{ margin: "0 0 10px" }}>{t("ייכבה בעוד {time}", { time: formatClock(remaining) })}</p>}
         <label className="small muted" htmlFor="vol">
-          עוצמה
+          {t("עוצמה")}
         </label>
         <input id="vol" type="range" min={0} max={1} step={0.05} value={volume} onChange={(e) => changeVolume(Number(e.target.value))} />
       </div>
 
-      <h2>טיימר שינה</h2>
+      <h2>{t("טיימר שינה")}</h2>
       <div className="chips">
-        {TIMERS.map((t) => (
-          <button key={t.value} className="chip" aria-pressed={timer === t.value} onClick={() => changeTimer(t.value)}>
-            {t.label}
+        {TIMERS.map((tm) => (
+          <button key={tm.value} className="chip" aria-pressed={timer === tm.value} onClick={() => changeTimer(tm.value)}>
+            {t(tm.label)}
           </button>
         ))}
       </div>
 
-      <h2>טיפ לפני השינה</h2>
+      <h2>{t("טיפ לפני השינה")}</h2>
       <div className="card small">
-        נסו את <Link href="/breathe/">נשימת 4-7-8</Link> לשלוש דקות, ואז הפעילו כאן צליל עם טיימר של 30 דקות. כדאי להנמיך את בהירות המסך.
+        {t("נסו את")} <Link href="/breathe/">{t("נשימת 4-7-8")}</Link> {t("לשלוש דקות, ואז הפעילו כאן צליל עם טיימר של 30 דקות. כדאי להנמיך את בהירות המסך.")}
       </div>
     </>
   );

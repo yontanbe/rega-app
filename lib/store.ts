@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 
-// All user data lives in this browser only (localStorage). A synced backend comes later.
+// Local first: everything is saved in this browser (localStorage). When signed in, lib/sync.ts mirrors it to Supabase.
 
 export type SessionKind = "breathe" | "meditate" | "sleep";
 
@@ -41,16 +41,28 @@ export interface State {
   lastGuided?: LastGuided;
 }
 
-const KEY = "rega:v1";
+const KEY = "nasma:v1";
+const LEGACY_KEY = "rega:v1";
 const CHANGE_EVENT = "rega:store";
 const EMPTY: State = { sessions: [], moods: [], settings: { sound: true, haptics: true, voice: "f", music: "flow", musicVolume: 0.5 } };
 
 let cache: State | null = null;
 
+/** Set by lib/sync.ts. Called after every local write so signed-in users are mirrored to the cloud. */
+export interface Syncer {
+  session(r: SessionRecord): void;
+  mood(r: MoodRecord): void;
+  settings(s: Settings): void;
+}
+let syncer: Syncer | null = null;
+export function setSyncer(s: Syncer | null) {
+  syncer = s;
+}
+
 function read(): State {
   if (cache) return cache;
   try {
-    const raw = window.localStorage.getItem(KEY);
+    const raw = window.localStorage.getItem(KEY) ?? window.localStorage.getItem(LEGACY_KEY);
     const parsed = raw ? (JSON.parse(raw) as Partial<State>) : {};
     cache = {
       sessions: parsed.sessions ?? [],
@@ -102,11 +114,14 @@ export function addSession(kind: SessionKind, title: string, seconds: number) {
   const s = read();
   const record: SessionRecord = { id: newId(), kind, title, seconds: Math.round(seconds), endedAt: new Date().toISOString() };
   write({ ...s, sessions: [record, ...s.sessions].slice(0, 1000) });
+  syncer?.session(record);
 }
 
 export function addMood(mood: MoodRecord["mood"]) {
   const s = read();
-  write({ ...s, moods: [{ id: newId(), mood, at: new Date().toISOString() }, ...s.moods].slice(0, 500) });
+  const record: MoodRecord = { id: newId(), mood, at: new Date().toISOString() };
+  write({ ...s, moods: [record, ...s.moods].slice(0, 500) });
+  syncer?.mood(record);
 }
 
 export function setLastGuided(topic: string, minutes: number) {
@@ -116,7 +131,28 @@ export function setLastGuided(topic: string, minutes: number) {
 
 export function updateSettings(patch: Partial<Settings>) {
   const s = read();
-  write({ ...s, settings: { ...s.settings, ...patch } });
+  const settings = { ...s.settings, ...patch };
+  write({ ...s, settings });
+  syncer?.settings(settings);
+}
+
+/** Merge records from the cloud into the local copy (union by id). Returns what the cloud is missing. */
+export function mergeRemote(remote: { sessions: SessionRecord[]; moods: MoodRecord[]; settings?: Partial<Settings> | null }) {
+  const s = read();
+  const sIds = new Set(s.sessions.map((x) => x.id));
+  const mIds = new Set(s.moods.map((x) => x.id));
+  const sessions = [...s.sessions, ...remote.sessions.filter((x) => !sIds.has(x.id))].sort((a, b) => b.endedAt.localeCompare(a.endedAt)).slice(0, 1000);
+  const moods = [...s.moods, ...remote.moods.filter((x) => !mIds.has(x.id))].sort((a, b) => b.at.localeCompare(a.at)).slice(0, 500);
+  const settings = remote.settings ? { ...s.settings, ...remote.settings } : s.settings;
+  write({ ...s, sessions, moods, settings });
+  const remoteSIds = new Set(remote.sessions.map((x) => x.id));
+  const remoteMIds = new Set(remote.moods.map((x) => x.id));
+  return { sessions: sessions.filter((x) => !remoteSIds.has(x.id)), moods: moods.filter((x) => !remoteMIds.has(x.id)), settings };
+}
+
+/** Wipe local history (used when a different person signs in on this device). */
+export function resetLocal() {
+  write({ ...EMPTY, settings: EMPTY.settings });
 }
 
 export function clearAll() {
@@ -161,15 +197,14 @@ export function stats(state: State) {
   };
 }
 
-export function lastDays(state: State, days = 7) {
+export function lastDays(state: State, days = 7, locale = "he-IL") {
   const byDay = minutesByDay(state.sessions);
   const out: { key: string; label: string; minutes: number }[] = [];
-  const names = ["א׳", "ב׳", "ג׳", "ד׳", "ה׳", "ו׳", "ש׳"];
   for (let i = days - 1; i >= 0; i--) {
     const d = new Date();
     d.setDate(d.getDate() - i);
     const key = dayKey(d);
-    out.push({ key, label: names[d.getDay()], minutes: Math.round(byDay.get(key) ?? 0) });
+    out.push({ key, label: d.toLocaleDateString(locale, { weekday: "narrow" }), minutes: Math.round(byDay.get(key) ?? 0) });
   }
   return out;
 }

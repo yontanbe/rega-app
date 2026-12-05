@@ -1,6 +1,6 @@
 // Offline support for Rega. Paths are relative to this file, so it works under any base path.
-const CACHE = "rega-v3";
-const MEDIA_CACHE = "rega-media-v1"; // filled on demand by the "save offline" button and by plays
+const CACHE = "nasma-v1";
+const MEDIA_CACHE = "nasma-media-v1"; // filled on demand by the "save offline" button and by plays
 const SHELL = [
   "./",
   "./app/",

@@ -5,6 +5,7 @@ import { BREATH_PATTERNS, formatClock, type BreathPattern } from "@/lib/content"
 import { keepScreenOn, playBell, playBreathCue, vibrate } from "@/lib/audio";
 import { addSession, updateSettings, useStore } from "@/lib/store";
 import { asset } from "@/lib/guided";
+import { useI18n } from "@/lib/i18n";
 
 const DURATIONS = [1, 3, 5, 10];
 
@@ -20,6 +21,7 @@ function phaseAt(pattern: BreathPattern, elapsed: number) {
 }
 
 export default function BreathePage() {
+  const { t } = useI18n();
   const { settings } = useStore();
   const [patternId, setPatternId] = useState(BREATH_PATTERNS[0].id);
   const [minutes, setMinutes] = useState(3);
@@ -72,7 +74,7 @@ export default function BreathePage() {
     setRunning(false);
     releaseWake.current();
     if (settings.sound && seconds >= total) playBell(262, 0.25);
-    addSession("breathe", `נשימה: ${pattern.name}`, seconds);
+    addSession("breathe", `נשימה: ${pattern.name}`, seconds); // stored in Hebrew, translated when shown
     setDone(seconds);
     setElapsed(0);
   }
@@ -86,10 +88,10 @@ export default function BreathePage() {
       <section className="page-hero" style={{ minHeight: 170 }}>
         <img src={asset("img/card-breathe.webp")} alt="" />
         <div className="ph-copy">
-          <h1>נשימה</h1>
+          <h1>{t("נשימה")}</h1>
         </div>
       </section>
-      <p className="lead">{running ? pattern.description : "בחרו תרגיל ומשך, ותנו לעיגול להוביל."}</p>
+      <p className="lead">{running ? t(pattern.description) : t("בחרו תרגיל ומשך, ותנו לעיגול להוביל.")}</p>
 
       <div className="breath-stage">
         <div className="breath-orb-wrap">
@@ -102,75 +104,75 @@ export default function BreathePage() {
           <div className="breath-label" aria-live="polite">
             {running ? (
               <>
-                <b>{current.phase.label}</b>
+                <b>{t(current.phase.label)}</b>
                 <span>{Math.ceil(current.remaining)}</span>
               </>
             ) : done !== null ? (
               <>
-                <b>כל הכבוד</b>
-                <span>{Math.round(done / 60)} דק׳ נשמרו</span>
+                <b>{t("כל הכבוד")}</b>
+                <span>{t("{n} דק׳ נשמרו", { n: Math.round(done / 60) })}</span>
               </>
             ) : (
-              <b>{pattern.name}</b>
+              <b>{t(pattern.name)}</b>
             )}
           </div>
         </div>
-        <div className="session-meta">{running ? `נותרו ${formatClock(total - elapsed)}` : `${minutes} דקות`}</div>
+        <div className="session-meta">{running ? t("נותרו {time}", { time: formatClock(total - elapsed) }) : t("{n} דקות", { n: minutes })}</div>
         {running ? (
           <button className="btn secondary" onClick={() => finish((performance.now() - startRef.current) / 1000)}>
-            סיום
+            {t("סיום")}
           </button>
         ) : (
           <button className="btn" onClick={start}>
-            התחלה
+            {t("התחלה")}
           </button>
         )}
       </div>
 
       {!running && (
         <>
-          <h2>תרגיל</h2>
+          <h2>{t("תרגיל")}</h2>
           <div className="pattern-list">
             {BREATH_PATTERNS.map((p) => (
               <button key={p.id} className="pattern" aria-pressed={p.id === patternId} onClick={() => setPatternId(p.id)}>
-                <b>{p.name}</b>
-                <span>{p.description}</span>
+                <b>{t(p.name)}</b>
+                <span>{t(p.description)}</span>
               </button>
             ))}
           </div>
 
-          <h2>משך</h2>
+          <h2>{t("משך")}</h2>
           <div className="chips">
             {DURATIONS.map((m) => (
               <button key={m} className="chip" aria-pressed={m === minutes} onClick={() => setMinutes(m)}>
-                {m} דק׳
+                {t("{n} דק׳", { n: m })}
               </button>
             ))}
           </div>
 
-          <h2>הגדרות</h2>
+          <h2>{t("הגדרות")}</h2>
           <div className="card">
             <div className="toggle-row">
-              <span>צליל מנחה</span>
+              <span>{t("צליל מנחה")}</span>
               <button
                 className="switch"
                 role="switch"
                 aria-checked={settings.sound}
-                aria-label="צליל מנחה"
+                aria-label={t("צליל מנחה")}
                 onClick={() => updateSettings({ sound: !settings.sound })}
               />
             </div>
             <div className="toggle-row">
               <span>
-                רטט
+                {t("רטט")}
                 <br />
-                <span className="small muted">באנדרואיד בלבד</span>
+                <span className="small muted">{t("באנדרואיד בלבד")}</span>
               </span>
               <button
                 className="switch"
                 role="switch"
                 aria-checked={settings.haptics}
-                aria-label="רטט"
+                aria-label={t("רטט")}
                 onClick={() => updateSettings({ haptics: !settings.haptics })}
               />
             </div>

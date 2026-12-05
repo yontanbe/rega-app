@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { asset, MUSIC } from "@/lib/guided";
+import { useI18n } from "@/lib/i18n";
 
 // One shared player for the landing page, so only one preview sounds at a time.
 let current: { stop: () => void } | null = null;
@@ -50,6 +51,7 @@ const PauseIcon = () => (
 
 /** "Listen to a sample": the first words of a guided session over ocean music. */
 export function SampleButton() {
+  const { t } = useI18n();
   const { playing, toggle } = usePreview();
   const on = playing === "sample";
   return (
@@ -67,12 +69,13 @@ export function SampleButton() {
       }
     >
       <span className="lp-btn-icon">{on ? <PauseIcon /> : <PlayIcon />}</span>
-      {on ? "עצירה" : "להאזין לדוגמה"}
+      {on ? t("עצירה") : t("להאזין לדוגמה")}
     </button>
   );
 }
 
 export function MusicShelf() {
+  const { t } = useI18n();
   const { playing, toggle } = usePreview();
   return (
     <ul className="lp-music">
@@ -83,15 +86,15 @@ export function MusicShelf() {
             <button
               className="lp-track"
               aria-pressed={on}
-              aria-label={on ? `עצירת ${m.name}` : `האזנה ל${m.name}`}
+              aria-label={on ? `${t("עצירת")} ${t(m.name)}` : `${t("ניגון")} ${t(m.name)}`}
               onClick={() => toggle(m.id, [{ src: asset(`audio/music/${m.id}.mp3`), volume: 1 }], 40)}
             >
               <span className="lp-track-art">
                 <img src={asset(m.image)} alt="" loading="lazy" />
                 <span className="lp-track-play">{on ? <PauseIcon /> : <PlayIcon />}</span>
               </span>
-              <b>{m.name}</b>
-              <span>{on ? "מתנגן עכשיו" : m.description}</span>
+              <b>{t(m.name)}</b>
+              <span>{on ? t("מתנגן עכשיו") : t(m.description)}</span>
             </button>
           </li>
         );

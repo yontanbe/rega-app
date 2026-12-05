@@ -1,9 +1,7 @@
 {
-  "name": "רגע: נשימה, מדיטציה ושינה",
-  "short_name": "רגע",
-  "description": "מדיטציות מודרכות בעברית, תרגילי נשימה, טיימר וצלילים לשינה. עובד גם בלי אינטרנט.",
-  "lang": "he",
-  "dir": "rtl",
+  "name": "Nasma · נסמה · نسمة",
+  "short_name": "Nasma",
+  "description": "Meditation, breathing and sleep in Hebrew, Arabic and English. Works offline.",
   "start_url": "./app/",
   "scope": "./",
   "display": "standalone",

@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useI18n } from "@/lib/i18n";
 
 // One calm breath, the app's signature ratio: 4 seconds in, 6 seconds out. Mirrors the CSS animation timing.
 const IN = 4000;
 const OUT = 6000;
 
 export default function BreathDemo() {
+  const { t: tt } = useI18n();
   const [phase, setPhase] = useState<"in" | "out">("in");
   const [count, setCount] = useState(4);
 
@@ -33,7 +35,7 @@ export default function BreathDemo() {
         <span className="core" />
       </div>
       <p className="lp-breath-label">
-        <b>{phase === "in" ? "שאיפה" : "נשיפה"}</b>
+        <b>{phase === "in" ? tt("שאיפה") : tt("נשיפה")}</b>
         <span>{count}</span>
       </p>
     </div>

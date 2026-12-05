@@ -1,0 +1,53 @@
+/* Additions for accounts, languages, community and reports. */
+
+.gate { min-height: 100dvh; display: grid; place-items: center; background: var(--bg); }
+.gate-dot { width: 28px; height: 28px; border-radius: 50%; background: var(--accent); opacity: 0.4; animation: gate-pulse 1.6s ease-in-out infinite; }
+@keyframes gate-pulse { 50% { transform: scale(1.5); opacity: 0.9; } }
+
+.topbar-actions { display: inline-flex; align-items: center; gap: 8px; }
+.icon-pill { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); color: var(--text); cursor: pointer; text-decoration: none; padding: 0; }
+.lang-pop { padding: 4px 18px 0; }
+.lang-seg button { font-weight: 600; }
+
+/* sign in */
+.auth-shell { min-height: 100dvh; display: grid; place-items: center; padding: 24px 16px; position: relative; overflow: hidden; background: var(--bg); }
+.auth-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.55; }
+.auth-card { position: relative; width: min(440px, 100%); background: color-mix(in srgb, var(--card) 92%, transparent); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid var(--line); border-radius: 26px; padding: 26px 22px 22px; box-shadow: var(--shadow); }
+.auth-card h1 { margin-top: 14px; }
+.auth-form { display: flex; flex-direction: column; gap: 14px; }
+.auth-form label { display: flex; flex-direction: column; gap: 6px; font-size: 0.9rem; color: var(--muted); }
+.auth-form input, .card input[type="text"], .card input[type="password"] { font: inherit; font-size: 1rem; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 14px; padding: 13px 14px; min-height: 50px; width: 100%; }
+.auth-form input:focus-visible { outline: 3px solid var(--glow); border-color: var(--accent); }
+.auth-msg { margin: 0; font-size: 0.92rem; padding: 10px 12px; border-radius: 12px; }
+.auth-msg.err { background: color-mix(in srgb, var(--warn) 14%, transparent); color: var(--warn); }
+.auth-msg.ok { background: color-mix(in srgb, var(--sage) 20%, transparent); }
+.auth-links { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 14px 0 16px; }
+.auth-links button, .auth-links a, .linkish { background: none; border: none; padding: 4px 0; font: inherit; font-size: 0.9rem; color: var(--accent); text-decoration: underline; cursor: pointer; }
+.btn:disabled { opacity: 0.6; cursor: default; }
+
+/* community */
+.challenge-list { display: flex; flex-direction: column; gap: 12px; }
+.challenge .ch-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.pill-n { font-size: 0.78rem; padding: 3px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
+.ch-bar { height: 10px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.ch-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--lavender), var(--peach)); border-radius: 999px; transition: width 0.5s ease; }
+.ch-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; }
+
+/* reports */
+.report-top { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; margin-bottom: 16px; }
+.report-top b { display: block; font-size: 1.5rem; }
+.report-top span { font-size: 0.78rem; color: var(--muted); }
+.kind-split { display: flex; gap: 6px; margin-bottom: 16px; }
+.kind-split .ks { min-width: 70px; border-radius: 12px; padding: 8px 10px; display: flex; flex-direction: column; font-size: 0.8rem; }
+.kind-split b { font-size: 0.85rem; }
+.ks-meditate { background: color-mix(in srgb, var(--lavender) 28%, transparent); }
+.ks-breathe { background: color-mix(in srgb, var(--sage) 30%, transparent); }
+.ks-sleep { background: color-mix(in srgb, var(--peach) 30%, transparent); }
+.heat { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+.heat i { aspect-ratio: 1; border-radius: 6px; background: var(--line); display: block; }
+.heat i.on { background: var(--accent); }
+.insights { margin: 14px 0 0; padding-inline-start: 18px; display: grid; gap: 6px; font-size: 0.95rem; }
+
+/* left-to-right layout fixes */
+html[dir="ltr"] .brand, html[dir="ltr"] .lp-brand { letter-spacing: 0.02em; }
+html[dir="ltr"] .lp-hero-img { transform: none; }

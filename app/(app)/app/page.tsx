@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { addMood, dayKey, stats, useStore, type MoodRecord } from "@/lib/store";
 import { greeting } from "@/lib/content";
 import { asset, topic as findTopic, TOPICS, type TopicId } from "@/lib/guided";
+import { useI18n } from "@/lib/i18n";
 
 const MOODS: { value: MoodRecord["mood"]; face: string; label: string }[] = [
   { value: 1, face: "😣", label: "קשה" },
@@ -13,6 +14,7 @@ const MOODS: { value: MoodRecord["mood"]; face: string; label: string }[] = [
   { value: 4, face: "🙂", label: "טוב" },
   { value: 5, face: "😌", label: "רגוע" },
 ];
+// Hebrew text below is the translation key, see lib/dict-en.ts and lib/dict-ar.ts.
 
 /** What to suggest right now: morning focus, daytime calm, evening body scan, night sleep. */
 function suggestion(hour: number, mood?: number): { topic: TopicId; minutes: number; why: string } {
@@ -34,6 +36,7 @@ const PICKS: { topic: TopicId; minutes: number; label: string }[] = [
 ];
 
 export default function Home() {
+  const { t, brand } = useI18n();
   const state = useStore();
   const s = stats(state);
   // The hour is only known in the browser; render the day version until then.
@@ -51,15 +54,15 @@ export default function Home() {
       <section className="hero-full">
         <img className="bg" src={asset(night ? "img/hero-night.webp" : "img/hero-day.webp")} alt="" fetchPriority="high" />
         <div className="hero-copy">
-          <h1 className="greet">{hour === null ? "שלום" : greeting(hour)}</h1>
-          <p className="tagline">רגע של שקט, בעברית. נשימה, מדיטציה מודרכת ושינה טובה יותר, בכמה דקות ביום.</p>
+          <h1 className="greet">{hour === null ? t("שלום") : t(greeting(hour))}</h1>
+          <p className="tagline">{t("רגע של שקט, בכל שפה. נשימה, מדיטציה מודרכת ושינה טובה יותר, בכמה דקות ביום.")}</p>
 
           <Link href={`/meditate/${sug.topic}/?min=${sug.minutes}`} className="today-card">
             <img src={asset(sugTopic.image)} alt="" />
             <div className="t-body">
-              <small>מומלץ עכשיו · {sug.why}</small>
-              <b>{sugTopic.title}</b>
-              <small>{sug.minutes} דקות · מדיטציה מודרכת</small>
+              <small>{t("מומלץ עכשיו")} · {t(sug.why)}</small>
+              <b>{t(sugTopic.title)}</b>
+              <small>{t("{n} דקות · מדיטציה מודרכת", { n: sug.minutes })}</small>
             </div>
             <span className="play-dot" aria-hidden>
               <svg viewBox="0 0 24 24" fill="currentColor">
@@ -73,88 +76,88 @@ export default function Home() {
       <div className="home-inner">
         {last && (last.topic !== sug.topic || last.minutes !== sug.minutes) && (
           <p className="small muted" style={{ margin: "14px 0 0" }}>
-            בפעם הקודמת:{" "}
+            {t("בפעם הקודמת:")}{" "}
             <Link href={`/meditate/${last.topic}/?min=${last.minutes}`}>
-              {findTopic(last.topic)!.title}, {last.minutes} דקות
+              {t(findTopic(last.topic)!.title)}, {t("{n} דקות", { n: last.minutes })}
             </Link>
           </p>
         )}
 
         <div className="section-head">
-          <h2>רגע מהיר</h2>
+          <h2>{t("רגע מהיר")}</h2>
         </div>
         <div className="quick-row">
           <Link href="/breathe/" className="quick">
             <img src={asset("img/card-breathe.webp")} alt="" loading="lazy" />
-            <b>נשימה</b>
-            <span>דקה אחת שמרגיעה</span>
+            <b>{t("נשימה")}</b>
+            <span>{t("דקה אחת שמרגיעה")}</span>
           </Link>
           <Link href="/meditate/timer/" className="quick">
             <img src={asset("img/card-timer.webp")} alt="" loading="lazy" />
-            <b>טיימר שקט</b>
-            <span>עם פעמונים</span>
+            <b>{t("טיימר שקט")}</b>
+            <span>{t("עם פעמונים")}</span>
           </Link>
           <Link href="/sleep/" className="quick">
             <img src={asset("img/card-sleep.webp")} alt="" loading="lazy" />
-            <b>שינה</b>
-            <span>צלילים ומוזיקה</span>
+            <b>{t("שינה")}</b>
+            <span>{t("צלילים ומוזיקה")}</span>
           </Link>
         </div>
 
         <div className="section-head">
-          <h2>מדיטציות מודרכות</h2>
-          <Link href="/meditate/">הכל ←</Link>
+          <h2>{t("מדיטציות מודרכות")}</h2>
+          <Link href="/meditate/">{t("הכל")} →</Link>
         </div>
         <div className="tiles">
-          {TOPICS.map((t) => (
-            <Link key={t.id} href={`/meditate/${t.id}/`} className="tile">
-              <img src={asset(t.image)} alt="" loading="lazy" />
-              <span className="pill">{t.isNew ? "חדש · " : ""}5 עד 20 דק׳</span>
-              <h3>{t.title}</h3>
-              <p>{t.subtitle}</p>
+          {TOPICS.map((t_) => (
+            <Link key={t_.id} href={`/meditate/${t_.id}/`} className="tile">
+              <img src={asset(t_.image)} alt="" loading="lazy" />
+              <span className="pill">{t_.isNew ? t("חדש") + " · " : ""}{t("5 עד 20 דק׳")}</span>
+              <h3>{t(t_.title)}</h3>
+              <p>{t(t_.subtitle)}</p>
             </Link>
           ))}
         </div>
 
         <div className="section-head">
-          <h2>בחירות מהירות</h2>
+          <h2>{t("בחירות מהירות")}</h2>
         </div>
         <div className="rail">
           {PICKS.map((p) => {
-            const t = findTopic(p.topic)!;
+            const t_ = findTopic(p.topic)!;
             return (
               <Link key={`${p.topic}-${p.minutes}`} href={`/meditate/${p.topic}/?min=${p.minutes}`} className="mini">
                 <div className="img">
-                  <img src={asset(t.image)} alt="" loading="lazy" />
-                  <span className="pill">{p.minutes} דק׳</span>
+                  <img src={asset(t_.image)} alt="" loading="lazy" />
+                  <span className="pill">{t("{n} דק׳", { n: p.minutes })}</span>
                 </div>
-                <b>{p.label}</b>
-                <span>{t.title}</span>
+                <b>{t(p.label)}</b>
+                <span>{t(t_.title)}</span>
               </Link>
             );
           })}
         </div>
 
         <div className="section-head">
-          <h2>היום שלך</h2>
-          <Link href="/progress/">התקדמות ←</Link>
+          <h2>{t("היום שלך")}</h2>
+          <Link href="/progress/">{t("התקדמות")} →</Link>
         </div>
         <div className="home-grid">
           <div className="glass-card checkin">
             <div className="checkin-top">
-              <b>איך אתם מרגישים עכשיו?</b>
-              <span className="streak" title="ימים ברצף">
-                <i aria-hidden /> {s.streak} ימים ברצף
+              <b>{t("איך אתם מרגישים עכשיו?")}</b>
+              <span className="streak" title={t("ימים ברצף")}>
+                <i aria-hidden /> {t("{n} ימים ברצף", { n: s.streak })}
               </span>
             </div>
-            <div className="mood-row" role="group" aria-label="מצב רוח">
+            <div className="mood-row" role="group" aria-label={t("מצב רוח")}>
               {MOODS.map((m) => (
                 <button
                   key={m.value}
                   className="mood-btn"
                   aria-pressed={todayMood?.mood === m.value}
-                  aria-label={m.label}
-                  title={m.label}
+                  aria-label={t(m.label)}
+                  title={t(m.label)}
                   onClick={() => addMood(m.value)}
                 >
                   {m.face}
@@ -163,34 +166,34 @@ export default function Home() {
             </div>
             {todayMood && todayMood.mood <= 2 && (
               <p className="small muted" style={{ margin: 0 }}>
-                יום לא פשוט. אולי <Link href="/meditate/calm/?min=5">חמש דקות של הרגעה</Link> יעזרו. ואם קשה מאוד,{" "}
-                <Link href="/help/">יש עם מי לדבר</Link>.
+                {t("יום לא פשוט. אולי")} <Link href="/meditate/calm/?min=5">{t("חמש דקות של הרגעה")}</Link> {t("יעזרו. ואם קשה מאוד,")}{" "}
+                <Link href="/help/">{t("יש עם מי לדבר")}</Link>.
               </p>
             )}
           </div>
-          <div className="stat-row" style={{ margin: 0 }} aria-label="הסיכום שלך">
+          <div className="stat-row" style={{ margin: 0 }} aria-label={t("הסיכום שלך")}>
             <div className="stat">
               <b>{s.todayMinutes}</b>
-              <span>דקות היום</span>
+              <span>{t("דקות היום")}</span>
             </div>
             <div className="stat">
               <b>{s.totalMinutes}</b>
-              <span>דקות בסך הכל</span>
+              <span>{t("דקות בסך הכל")}</span>
             </div>
             <div className="stat">
               <b>{s.sessionsCount}</b>
-              <span>תרגולים</span>
+              <span>{t("תרגולים")}</span>
             </div>
           </div>
         </div>
 
         <footer className="footer-note">
-          <span>רגע היא אפליקציה לרווחה אישית ואינה תחליף לטיפול. הנתונים נשמרים רק במכשיר שלך.</span>
+          <span>{t("{brand} היא אפליקציה לרווחה אישית ואינה תחליף לטיפול. הנתונים שלכם מוגנים ומסונכרנים לחשבון שלכם בלבד.", { brand })}</span>
           <span style={{ display: "flex", gap: 18 }}>
             <Link href="/" style={{ color: "var(--muted)" }}>
-              על רגע
+              {t("על {brand}", { brand })}
             </Link>
-            <Link href="/help/">צריכים עזרה עכשיו?</Link>
+            <Link href="/help/">{t("צריכים עזרה עכשיו?")}</Link>
           </span>
         </footer>
       </div>

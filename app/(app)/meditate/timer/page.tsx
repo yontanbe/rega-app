@@ -5,6 +5,7 @@ import { formatClock, SOUNDSCAPES } from "@/lib/content";
 import { keepScreenOn, playBell, setMediaSession, soundscapeUrl, type SoundscapeId } from "@/lib/audio";
 import { addSession } from "@/lib/store";
 import { asset, MUSIC, musicUrl } from "@/lib/guided";
+import { useI18n } from "@/lib/i18n";
 
 const DURATIONS = [3, 5, 10, 15, 20, 30];
 const INTERVALS = [
@@ -16,6 +17,7 @@ const INTERVALS = [
 type Status = "idle" | "running" | "paused" | "done";
 
 export default function MeditatePage() {
+  const { t } = useI18n();
   const [minutes, setMinutes] = useState(10);
   const [interval, setIntervalMin] = useState(0);
   const [ambient, setAmbient] = useState<SoundscapeId | `music:${string}` | "none">("music:flow");
@@ -80,7 +82,7 @@ export default function MeditatePage() {
     const a = ambientAudio();
     if (a) {
       void a.play().catch(() => {});
-      setMediaSession("טיימר מדיטציה", resume, pause);
+      setMediaSession(t("טיימר מדיטציה"), resume, pause);
     }
     releaseWake.current = await keepScreenOn();
   }
@@ -126,8 +128,8 @@ export default function MeditatePage() {
       <section className="page-hero" style={{ minHeight: 180 }}>
         <img src={asset("img/card-timer.webp")} alt="" />
         <div className="ph-copy">
-          <h1>טיימר שקט</h1>
-          <p>שבו בנוחות, עיניים עצומות או מבט רך. כשהמחשבות נודדות, פשוט חוזרים לנשימה.</p>
+          <h1>{t("טיימר שקט")}</h1>
+          <p>{t("שבו בנוחות, עיניים עצומות או מבט רך. כשהמחשבות נודדות, פשוט חוזרים לנשימה.")}</p>
         </div>
       </section>
 
@@ -150,7 +152,7 @@ export default function MeditatePage() {
         <div style={{ textAlign: "center" }}>
           <div className="time">{status === "done" ? "✓" : formatClock(active ? total - elapsed : total)}</div>
           <div className="small muted">
-            {status === "paused" ? "בהשהיה" : status === "done" ? `${Math.round(elapsed / 60)} דק׳ נשמרו` : `${minutes} דקות`}
+            {status === "paused" ? t("בהשהיה") : status === "done" ? t("{n} דק׳ נשמרו", { n: Math.round(elapsed / 60) }) : t("{n} דקות", { n: minutes })}
           </div>
         </div>
       </div>
@@ -158,21 +160,21 @@ export default function MeditatePage() {
       <div className="controls">
         {status === "idle" || status === "done" ? (
           <button className="btn" onClick={start}>
-            {status === "done" ? "שוב" : "התחלה"}
+            {status === "done" ? t("שוב") : t("התחלה")}
           </button>
         ) : (
           <>
             {status === "running" ? (
               <button className="btn" onClick={pause}>
-                השהיה
+                {t("השהיה")}
               </button>
             ) : (
               <button className="btn" onClick={resume}>
-                המשך
+                {t("המשך")}
               </button>
             )}
             <button className="btn secondary" onClick={stopEarly}>
-              סיום
+              {t("סיום")}
             </button>
           </>
         )}
@@ -180,37 +182,37 @@ export default function MeditatePage() {
 
       {!active && (
         <>
-          <h2>משך</h2>
+          <h2>{t("משך")}</h2>
           <div className="chips">
             {DURATIONS.map((m) => (
               <button key={m} className="chip" aria-pressed={m === minutes} onClick={() => setMinutes(m)}>
-                {m} דק׳
+                {t("{n} דק׳", { n: m })}
               </button>
             ))}
           </div>
 
-          <h2>פעמון ביניים</h2>
+          <h2>{t("פעמון ביניים")}</h2>
           <div className="chips">
             {INTERVALS.map((i) => (
               <button key={i.value} className="chip" aria-pressed={i.value === interval} onClick={() => setIntervalMin(i.value)}>
-                {i.label}
+                {t(i.label)}
               </button>
             ))}
           </div>
 
-          <h2>מוזיקה או צליל רקע</h2>
+          <h2>{t("מוזיקה או צליל רקע")}</h2>
           <div className="chips">
             <button className="chip" aria-pressed={ambient === "none"} onClick={() => setAmbient("none")}>
-              שקט
+              {t("שקט")}
             </button>
             {MUSIC.map((m) => (
               <button key={m.id} className="chip" aria-pressed={ambient === `music:${m.id}`} onClick={() => setAmbient(`music:${m.id}`)}>
-                ♪ {m.name}
+                ♪ {t(m.name)}
               </button>
             ))}
             {SOUNDSCAPES.map((s) => (
               <button key={s.id} className="chip" aria-pressed={ambient === s.id} onClick={() => setAmbient(s.id)}>
-                {s.name}
+                {t(s.name)}
               </button>
             ))}
           </div>

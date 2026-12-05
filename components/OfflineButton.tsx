@@ -1,13 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useI18n } from "@/lib/i18n";
 
 // Must match MEDIA_CACHE in public/sw.js, which serves these files (with range requests) when offline.
-const MEDIA_CACHE = "rega-media-v1";
+const MEDIA_CACHE = "nasma-media-v1";
 
 type State = "unknown" | "idle" | "saving" | "saved" | "error";
 
 export default function OfflineButton({ urls, label }: { urls: string[]; label: string }) {
+  const { t } = useI18n();
   const [state, setState] = useState<State>("unknown");
   const key = urls.join("|");
 
@@ -49,7 +51,7 @@ export default function OfflineButton({ urls, label }: { urls: string[]; label: 
 
   return (
     <button className="btn secondary block" onClick={save} disabled={state === "saving" || state === "saved"} style={{ minHeight: 46, fontSize: "0.95rem" }}>
-      {state === "saved" ? "✓ שמור במכשיר, זמין גם בלי אינטרנט" : state === "saving" ? "שומר..." : state === "error" ? "השמירה נכשלה. לנסות שוב?" : label}
+      {state === "saved" ? t("✓ שמור במכשיר, זמין גם בלי אינטרנט") : state === "saving" ? t("שומר...") : state === "error" ? t("השמירה נכשלה. לנסות שוב?") : label}
     </button>
   );
 }

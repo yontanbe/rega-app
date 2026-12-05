@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { useI18n } from "@/lib/i18n";
 import { asset, DURATIONS, MUSIC, topic as findTopic, VOICES, type Minutes, type MusicId, type TopicId } from "@/lib/guided";
 import { GuidedSession } from "@/lib/session";
 import { setLastGuided, updateSettings, useStore } from "@/lib/store";
@@ -10,6 +11,7 @@ import OfflineButton from "./OfflineButton";
 import { sessionUrl, musicUrl } from "@/lib/guided";
 
 export default function TopicSession({ topicId }: { topicId: TopicId }) {
+  const { t: tt, lang } = useI18n();
   const t = findTopic(topicId)!;
   const { settings } = useStore();
   const [minutes, setMinutes] = useState<Minutes>(10);
@@ -38,22 +40,22 @@ export default function TopicSession({ topicId }: { topicId: TopicId }) {
         <img src={asset(t.image)} alt="" />
         <div className="ph-copy">
           <Link href="/meditate/" className="pill" style={{ textDecoration: "none", marginBottom: 10 }}>
-            → כל המדיטציות
+            {lang === "en" ? "←" : "→"} {tt("כל המדיטציות")}
           </Link>
-          <h1>{t.title}</h1>
-          <p>{t.subtitle}</p>
+          <h1>{tt(t.title)}</h1>
+          <p>{tt(t.subtitle)}</p>
         </div>
       </section>
 
       <div className="setup">
         <div>
           <span className="lbl small muted" style={{ display: "block", marginBottom: 8 }}>
-            כמה זמן?
+            {tt("כמה זמן?")}
           </span>
-          <div className="seg" role="group" aria-label="משך">
+          <div className="seg" role="group" aria-label={tt("משך")}>
             {DURATIONS.map((m) => (
               <button key={m} aria-pressed={m === minutes} onClick={() => setMinutes(m)}>
-                {m} דק׳
+                {tt("{n} דק׳", { n: m })}
               </button>
             ))}
           </div>
@@ -61,12 +63,12 @@ export default function TopicSession({ topicId }: { topicId: TopicId }) {
 
         <div>
           <span className="lbl small muted" style={{ display: "block", marginBottom: 8 }}>
-            קול מדריך
+            {tt("קול מדריך")}
           </span>
-          <div className="seg" role="group" aria-label="קול">
+          <div className="seg" role="group" aria-label={tt("קול")}>
             {VOICES.map((v) => (
               <button key={v.id} aria-pressed={v.id === voice} onClick={() => updateSettings({ voice: v.id })}>
-                {v.label}
+                {tt(v.label)}
               </button>
             ))}
           </div>
@@ -74,23 +76,23 @@ export default function TopicSession({ topicId }: { topicId: TopicId }) {
 
         <div>
           <span className="lbl small muted" style={{ display: "block", marginBottom: 8 }}>
-            מוזיקת רקע
+            {tt("מוזיקת רקע")}
           </span>
-          <div className="music-grid" role="group" aria-label="מוזיקה">
+          <div className="music-grid" role="group" aria-label={tt("מוזיקה")}>
             {MUSIC.map((m) => (
               <button key={m.id} className="music-opt" aria-pressed={music === m.id} onClick={() => setMusic(m.id)}>
                 <img src={asset(m.image)} alt="" loading="lazy" />
                 <span className="mo-text">
-                  <b>{m.name}</b>
-                  <span>{m.description}</span>
+                  <b>{tt(m.name)}</b>
+                  <span>{tt(m.description)}</span>
                 </span>
               </button>
             ))}
             <button className="music-opt" aria-pressed={music === "none"} onClick={() => setMusic("none")}>
               <span className="mo-none" aria-hidden>∅</span>
               <span className="mo-text">
-                <b>בלי מוזיקה</b>
-                <span>רק הקול והשקט</span>
+                <b>{tt("בלי מוזיקה")}</b>
+                <span>{tt("רק הקול והשקט")}</span>
               </span>
             </button>
           </div>
@@ -100,19 +102,24 @@ export default function TopicSession({ topicId }: { topicId: TopicId }) {
           <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden>
             <path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" />
           </svg>
-          התחלה · {minutes} דקות
+          {tt("התחלה · {n} דקות", { n: minutes })}
         </button>
 
         <OfflineButton
           urls={[sessionUrl(t.id, minutes, voice), ...(music === "none" ? [] : [musicUrl(music)])]}
-          label={`שמירה לשימוש בלי אינטרנט (${minutes} דק׳)`}
+          label={tt("שמירה לשימוש בלי אינטרנט ({n} דק׳)", { n: minutes })}
         />
 
         <p className="small muted" style={{ margin: 0 }}>
           {t.id === "sleep"
-            ? "המדיטציה מסתיימת בשקט, בלי פעמון, כדי שתוכלו להירדם. אפשר לכבות את המסך, הקול ימשיך."
-            : "מומלץ אוזניות. אפשר לכבות את המסך, הקול ימשיך. כשהמחשבות נודדות, פשוט חוזרים לנשימה."}
+            ? tt("המדיטציה מסתיימת בשקט, בלי פעמון, כדי שתוכלו להירדם. אפשר לכבות את המסך, הקול ימשיך.")
+            : tt("מומלץ אוזניות. אפשר לכבות את המסך, הקול ימשיך. כשהמחשבות נודדות, פשוט חוזרים לנשימה.")}
         </p>
+        {lang !== "he" && (
+          <p className="notice small" style={{ margin: 0 }}>
+            {tt("ההדרכה הקולית והכתוביות זמינות כרגע בעברית. הגרסאות באנגלית ובערבית בדרך. המוזיקה, הנשימה, הטיימר והשינה זמינים בכל השפות.")}
+          </p>
+        )}
       </div>
 
       {session && (
